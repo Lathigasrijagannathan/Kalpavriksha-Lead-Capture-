@@ -1,247 +1,264 @@
-Kalpavriksha Interiors
-
-Automated Lead Capture – Workflow Design
+Kalpavriksha Interiors – Automated Lead Capture Workflow
 
 Project: Lead Capture and Designer Assignment Automation
 Business: Kalpavriksha Interiors
 Location: Chennai, Tamil Nadu, India
-Platform: n8n Workflow Automation
-Document Type: Technical Workflow Design
+Automation Platform: n8n
+Document: Workflow Architecture and Technical Design
+Version: 1.0
 
 ---
 
 1. Project Overview
 
-Kalpavriksha Interiors receives home and office interior design enquiries through its website. Currently, enquiries are manually transferred into spreadsheets, which can cause delayed responses and missed leads.
+Kalpavriksha Interiors is an interior design studio specializing in residential and commercial interior projects in Chennai.
 
-This workflow automates the complete lead capture process, from receiving a website enquiry to storing customer information, assigning the appropriate designer, and sending confirmation emails.
+Currently, website enquiries are manually transferred into spreadsheets. This process can result in delayed responses, missed enquiries, duplicate records, and inefficient lead allocation.
 
-Project Objectives
+This project proposes an automated lead capture workflow using n8n to collect, validate, store, route, and respond to customer enquiries.
 
-- Capture every website enquiry automatically.
-- Validate and standardize customer information.
-- Prevent duplicate lead records.
-- Store lead information in Google Sheets.
-- Route home and office projects to the appropriate designer.
-- Use budget bands to determine project priority.
-- Notify assigned designers automatically.
-- Send confirmation emails to customers.
-- Handle failures through retries, error logging, and alerts.
+The workflow ensures that every valid enquiry is recorded before notification activities begin and that failures are logged for recovery.
 
----
+2. Project Objectives
 
-2. Workflow Architecture
+- Automatically capture website enquiries through a webhook.
+- Validate and standardize incoming customer information.
+- Generate a unique identifier for every lead.
+- Detect duplicate enquiries.
+- Store customer records in Google Sheets.
+- Route Home and Office projects to the appropriate design team.
+- Classify leads using predefined budget bands.
+- Notify the assigned designer.
+- Send an acknowledgement email to the customer.
+- Handle failures through retries, error logging, and administrative alerts.
 
-The following diagram illustrates the complete lead capture process.
+3. Workflow Architecture
+
+The following Mermaid flowchart illustrates the complete proposed automation architecture, including the trigger, processing steps, decision branches, outputs, and error paths.
 
 flowchart TD
-    A([Website Form Submission]) --> B[Webhook Node]
-    B --> C[Edit Fields Node - Normalize Data]
-    C --> D[Code Node - Generate Lead ID and Timestamp]
-    D --> E[IF Node - Validate Required Fields]
+    A(["Website Enquiry Form Submission"]) --> B["Webhook Node: Receive POST Request"]
+    B --> C["Edit Fields Node: Normalize Customer Data"]
+    C --> D["Code Node: Generate Lead ID and Timestamp"]
+    D --> E{"IF Node: Validate Required Fields"}
 
-    E -->|Invalid| F[Error Log - Google Sheets]
-    F --> G[Email Alert - Studio Head]
+    E -->|Invalid| F["Google Sheets: Record Invalid Enquiry"]
+    F --> G["Send Email: Alert Studio Head"]
+    G --> H(["Manual Review Required"])
 
-    E -->|Valid| H[Google Sheets - Check Duplicate]
-    H --> I{IF Node - Duplicate Lead?}
+    E -->|Valid| I["Google Sheets: Search Existing Leads"]
+    I --> J{"IF Node: Duplicate Lead?"}
 
-    I -->|Yes| J[Update Existing Lead / Log Duplicate]
-    I -->|No| K[Google Sheets - Append Lead]
+    J -->|Yes| K["Flag Existing Lead for Review"]
+    K --> L(["Duplicate Handling Complete"])
 
-    K --> L[Switch Node - Project Type]
+    J -->|No| M["Google Sheets: Append New Lead"]
+    M --> N{"Switch Node: Project Type"}
 
-    L -->|Home| M[Home Designer Routing]
-    L -->|Office| N[Office Designer Routing]
+    N -->|Home| O["Home Design Team"]
+    N -->|Office| P["Office Design Team"]
 
-    M --> O[Switch Node - Budget Band]
-    N --> O
+    O --> Q{"Switch Node: Budget Band"}
+    P --> Q
 
-    O -->|Below 5 Lakhs| P[Basic Priority]
-    O -->|5 to 15 Lakhs| Q[Standard Priority]
-    O -->|Above 15 Lakhs| R[Premium Priority]
+    Q -->|Basic| R["Basic Priority"]
+    Q -->|Standard| S["Standard Priority"]
+    Q -->|Premium| T["Premium Priority"]
 
-    P --> S[Edit Fields - Assign Designer]
-    Q --> S
-    R --> S
+    R --> U["Edit Fields: Assign Designer"]
+    S --> U
+    T --> U
 
-    S --> T[Google Sheets - Update Lead]
-    T --> U[Send Email - Designer Notification]
-    U --> V[Send Email - Customer Confirmation]
-    V --> W[Google Sheets - Update Lead Status]
-    W --> X([Lead Successfully Processed])
+    U --> V["Google Sheets: Update Designer Assignment"]
+    V --> W["Send Email: Designer Notification"]
+    W --> X["Send Email: Customer Confirmation"]
+    X --> Y["Google Sheets: Update Lead Status"]
+    Y --> Z(["Lead Successfully Processed"])
 
-    B -.-> Y[Error Trigger Workflow]
-    H -.-> Y
-    K -.-> Y
-    T -.-> Y
-    U -.-> Y
-    V -.-> Y
-    Y --> Z[Error Logging and Retry]
-    Z --> AA[Email Alert - Studio Head]
+    B -.-> AA["Error Trigger Workflow"]
+    M -.-> AA
+    V -.-> AA
+    W -.-> AA
+    X -.-> AA
 
----
+    AA --> AB["Log Execution Error"]
+    AB --> AC["Retry Temporary Failures"]
+    AC --> AD["Alert Studio Head if Unresolved"]
+    AD --> AE(["Manual Recovery Required"])
 
-3. Detailed Workflow Steps and n8n Node Types
+4. Detailed Workflow Implementation Plan
 
-Step 1: Receive Website Enquiry
+Step 1: Website Enquiry Trigger
 
-Node: Webhook
+n8n Node: Webhook
 
-- Trigger the workflow whenever a customer submits the website enquiry form.
-- Receive customer name, email, phone number, project type, budget, and area.
-- Accept incoming POST requests.
-- Capture the original request for troubleshooting.
+- Receive new website enquiry submissions.
+- Use HTTP POST as the incoming request method.
+- Capture customer details and project requirements.
+- Pass the received data to the next processing stage.
 
-Step 2: Normalize Customer Data
+Step 2: Data Normalization
 
-Node: Edit Fields (Set)
+n8n Node: Edit Fields (Set)
 
-- Standardize field names and formats.
-- Remove unnecessary whitespace.
+- Standardize incoming field names.
+- Trim unnecessary spaces.
 - Normalize email formatting.
-- Prepare consistent data for validation.
+- Prepare consistent customer data.
+- Preserve the original enquiry information for troubleshooting.
 
-Step 3: Generate Lead Identification
+Step 3: Unique Lead Identification
 
-Node: Code
+n8n Node: Code
 
-- Generate a unique lead ID.
+- Generate a unique lead identifier.
 - Record the enquiry timestamp.
-- Prepare a consistent lead record.
-- Use the lead ID to support duplicate detection and tracking.
+- Prepare the structured lead record.
+- Use the lead identifier for tracking and recovery.
 
-Step 4: Validate Enquiry
+Step 4: Data Validation
 
-Node: IF
+n8n Node: IF
 
-Check:
+Validate the following fields:
 
-- Customer name is present.
-- Email address is valid.
-- Phone number is valid.
-- Project type is Home or Office.
-- Budget is a valid positive amount.
+- Customer name must not be empty.
+- Email must follow a valid email format.
+- Phone number must be valid.
+- Project type must be Home or Office.
+- Budget must be a positive numeric value.
+- Area must be provided.
 
-Invalid enquiries are recorded in an error log and reported to the studio head.
+Invalid enquiries are recorded separately and reported to the studio head for manual review.
 
 Step 5: Duplicate Detection
 
-Nodes: Google Sheets and IF
+n8n Nodes: Google Sheets and IF
 
-- Search existing records using a stable enquiry identifier.
-- Check whether the lead has already been processed.
-- Avoid creating duplicate records.
-- Update or flag an existing record when appropriate.
+- Search existing lead records.
+- Compare stable enquiry identifiers where available.
+- Identify repeated submissions.
+- Prevent duplicate lead creation.
+- Flag potential duplicates for manual review.
 
-Step 6: Store Lead Information
+Step 6: Lead Storage
 
-Node: Google Sheets – Append Row
+n8n Node: Google Sheets – Append Row
 
-- Save each new valid lead immediately.
-- Generate a permanent lead record.
-- Set the initial status to New.
-- Preserve the lead before performing notification tasks.
+Store every valid new enquiry immediately after validation and duplicate checking.
 
-Step 7: Route by Project Type
+The initial lead status is set to New.
 
-Node: Switch
+This ensures that customer data is stored before designer notification and customer email operations begin.
 
-Two routing paths:
+Step 7: Project Type Routing
+
+n8n Node: Switch
+
+Two project categories are supported.
 
 Home Projects
 
-- Route to the home interior design team.
+- Route to the residential interior design team.
 - Select an available home designer.
 
 Office Projects
 
-- Route to the office interior design team.
+- Route to the commercial interior design team.
 - Select an available office designer.
 
-Step 8: Budget-Based Prioritization
+Step 8: Budget Classification
 
-Node: Switch
+n8n Node: Switch
 
-Classify the project budget into three bands:
+The project budget is classified into three predefined bands.
 
-Budget range| Category
+Budget Range (INR)| Category
 Below ₹5,00,000| Basic
 ₹5,00,000–₹15,00,000| Standard
 Above ₹15,00,000| Premium
 
-Use the project category and budget band together when selecting the appropriate designer.
+The budget category is used together with project type to support appropriate designer assignment and lead prioritization.
 
-Designer names and availability should be maintained in configurable assignment rules rather than hardcoded assumptions.
+Step 9: Designer Assignment
 
-Step 9: Assign Designer
+n8n Node: Edit Fields (Set)
 
-Node: Edit Fields (Set)
+- Select the appropriate designer using configurable assignment rules.
+- Record the designer name.
+- Preserve the project category and budget band.
+- Prepare the assignment notification details.
 
-- Store the assigned designer.
-- Preserve the project type and budget category.
-- Prepare the notification details.
-- Update the lead assignment.
+Designer names and availability must be configured using the studio's actual team information.
 
-Step 10: Update Lead Sheet
+Step 10: Update Lead Assignment
 
-Node: Google Sheets – Update Row
+n8n Node: Google Sheets – Update Row
 
-- Update the assigned designer.
-- Change the lead status to Assigned.
-- Preserve all original customer details.
+Update the existing lead record with:
 
-Step 11: Notify Assigned Designer
+- Assigned designer.
+- Project category.
+- Budget classification.
+- Current lead status.
 
-Node: Send Email
+Change the status from New to Assigned.
 
-Send an internal notification containing:
+Step 11: Designer Notification
+
+n8n Node: Send Email
+
+Send an internal notification to the assigned designer.
+
+The notification includes:
 
 - Lead ID.
 - Customer name.
-- Contact information.
+- Email address.
+- Phone number.
 - Project type.
 - Budget.
-- Area.
+- Project area.
 - Lead priority.
 
-Step 12: Send Customer Confirmation
+Step 12: Customer Confirmation
 
-Node: Send Email
+n8n Node: Send Email
 
-Send an acknowledgement to the customer confirming that the enquiry has been received.
+Send an acknowledgement email to the customer confirming successful receipt of the enquiry.
 
-The email should include:
+The confirmation includes:
 
 - Customer name.
 - Enquiry reference ID.
-- Project type.
-- Confirmation message.
+- Project category.
+- Acknowledgement message.
 - Expected follow-up information.
 
-Step 13: Update Final Lead Status
+Step 13: Final Lead Status Update
 
-Node: Google Sheets – Update Row
+n8n Node: Google Sheets – Update Row
+
+After successful notification and confirmation:
 
 - Update the lead status to Contact Pending.
-- Preserve the assignment details.
-- Make the record available for the designer's follow-up.
+- Preserve all customer information.
+- Preserve designer assignment details.
+- Make the lead available for follow-up.
 
----
+5. Lead Sheet Design
 
-4. Lead Sheet Structure
+The Google Sheet acts as the central lead management record.
 
-The Google Sheet will maintain the following fields:
-
-Column| Description
+Column| Purpose
 lead_id| Unique lead identifier
-received_at| Enquiry received timestamp
-name| Customer name
-email| Customer email
-phone| Customer phone
+received_at| Date and time of enquiry
+name| Customer full name
+email| Customer email address
+phone| Customer contact number
 project_type| Home or Office
 budget_inr| Project budget in INR
-area| Project location or area
+area| Project location
 assigned_designer| Responsible designer
 status| Current lead status
 
@@ -254,50 +271,102 @@ Lead Status Lifecycle
 - Closed
 - Error – Needs Review
 
----
+6. Budget-Based Routing Strategy
 
-5. Error Handling and Recovery Strategy
+The workflow combines project type and budget category to support intelligent lead assignment.
 
-Node: Error Trigger
+Project Type| Budget Category| Assignment
+Home| Basic| Available Home Designer
+Home| Standard| Available Home Designer
+Home| Premium| Available Home Designer
+Office| Basic| Available Office Designer
+Office| Standard| Available Office Designer
+Office| Premium| Available Office Designer
 
-A separate error-handling workflow will monitor failures in the main workflow.
+Actual designer assignment and workload balancing will use configurable team availability rules.
 
-Failure scenario| Recovery strategy
-Invalid customer data| Log the enquiry and alert the studio head
-Duplicate enquiry| Prevent duplicate record creation
-Google Sheets failure| Retry and alert the studio head
-Designer notification failure| Log failure and retry notification
-Customer email failure| Preserve the lead and retry confirmation
-Workflow execution failure| Trigger error workflow and record execution details
+7. Error Handling and Recovery
+
+n8n Node: Error Trigger
+
+A separate error-handling workflow is planned to monitor failures in the main automation.
+
+Error Scenarios
+
+Error| Recovery Strategy
+Invalid customer information| Log the enquiry and alert the studio head
+Duplicate submission| Flag the existing record
+Google Sheets failure| Retry and preserve the original enquiry
+Designer email failure| Log and retry notification
+Customer email failure| Keep the lead stored and retry confirmation
+Workflow execution failure| Record execution details and notify the studio head
 
 Reliability Measures
 
-1. Enable retry-on-failure for temporary service errors.
-2. Preserve the original enquiry payload for recovery.
-3. Use a unique lead ID for tracking.
-4. Never delete a stored lead because a notification failed.
-5. Alert the studio head when manual intervention is required.
-6. Avoid acknowledging successful processing until the lead has been durably stored.
-7. Use execution logs to investigate failures.
+1. Configure retry-on-failure for temporary service errors.
+2. Preserve the original webhook payload.
+3. Use unique lead IDs for tracking.
+4. Never delete a successfully stored lead because an email operation fails.
+5. Record failed execution details for troubleshooting.
+6. Notify the studio head when automated recovery is unsuccessful.
+7. Prevent repeated processing from creating duplicate lead records.
+8. Use separate error-handling logic for the main workflow.
+
+8. Expected Outputs
+
+The completed automation is expected to produce the following outputs:
+
+Output 1 – Lead Record
+
+Every valid enquiry is saved in the lead sheet with a unique lead ID.
+
+Output 2 – Designer Assignment
+
+Each lead is routed according to project type and budget category.
+
+Output 3 – Designer Notification
+
+The assigned designer receives an internal email containing the enquiry details.
+
+Output 4 – Customer Confirmation
+
+The customer receives an acknowledgement email.
+
+Output 5 – Error Report
+
+Unresolved failures are logged and reported to the studio head.
+
+9. Security and Data Protection
+
+- Use secure credential storage for email and Google Sheets integrations.
+- Avoid exposing API keys or authentication tokens.
+- Restrict access to customer information.
+- Validate incoming webhook data.
+- Use HTTPS for webhook communication.
+- Keep execution logs free of unnecessary sensitive customer information.
+
+10. Expected Business Benefits
+
+- Reduced manual data entry.
+- Faster customer response times.
+- Improved lead tracking.
+- More efficient designer allocation.
+- Fewer missed enquiries.
+- Better visibility into pending projects.
+- Improved operational reliability.
+- Easier future integration with CRM systems.
+
+11. Conclusion
+
+The proposed Kalpavriksha Interiors lead capture workflow provides a structured approach to automating website enquiries using n8n.
+
+By combining webhook-based lead collection, data validation, duplicate detection, conditional routing, Google Sheets integration, email notifications, and error recovery, the design establishes a reliable foundation for lead management.
+
+The architecture prioritizes data integrity, customer communication, operational transparency, and scalability.
+
+Document Status: Workflow Design Completed
+Implementation Status: Proposed – Pending Automation Configuration
 
 ---
-
-6. Expected Business Outcomes
-
-- Faster enquiry processing.
-- Reduced manual spreadsheet work.
-- Consistent lead tracking.
-- Correct designer allocation.
-- Faster customer acknowledgement.
-- Better visibility into pending enquiries.
-- Improved reliability through error recovery.
-
-7. Conclusion
-
-The proposed n8n workflow provides a structured and reliable approach to automating lead capture for Kalpavriksha Interiors.
-
-By combining webhook triggers, data validation, duplicate detection, conditional routing, Google Sheets integration, email notifications, and centralized error handling, the studio can manage incoming enquiries efficiently.
-
-The design prioritizes data integrity, timely communication, scalability, and operational transparency.
 
 End of Document
