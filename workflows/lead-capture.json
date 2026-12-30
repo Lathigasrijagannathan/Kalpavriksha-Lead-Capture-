@@ -1,0 +1,178 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kalpavriksha-leads",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5e6e016b-bf2c-4b6b-b288-50a3b2ed9b77",
+      "name": "Webhook",
+      "webhookId": "562d1eda-c785-4bdb-a3f1-0adf45bbb9a9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0c9c1e7-b044-4087-b22b-bca89dd373b8",
+              "name": "lead_id",
+              "value": "={{ 'KVI-' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "386d8b63-6894-4730-8b03-f224365146da",
+              "name": "receive_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "28ee6012-8f61-437e-bbce-c7c14fa2151c",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "c35ada31-b614-4794-9cc6-ac4120e07703",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "3f1e8c5d-e815-4a38-b254-a2bc93db8ef4",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "7f64a68c-8c25-4e6f-a0e5-2919ad63f2d4",
+              "name": "project_type",
+              "value": "={{ $json.body.project_type }}",
+              "type": "string"
+            },
+            {
+              "id": "68753c3a-041a-4810-ba20-090c378a3386",
+              "name": "budget_inr",
+              "value": "={{ $json.body.budget_inr }}",
+              "type": "string"
+            },
+            {
+              "id": "11a9e0dc-7383-4703-8899-1cafd1352414",
+              "name": "area",
+              "value": "={{ $json.body.area }}",
+              "type": "string"
+            },
+            {
+              "id": "81b3e1c5-cc38-46d8-ae94-4b5ebd470587",
+              "name": "assigned_designer",
+              "value": "Design Team",
+              "type": "string"
+            },
+            {
+              "id": "ecd2873f-0a32-4a3e-a2cd-99079b220d17",
+              "name": "status",
+              "value": "New",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "45f3a00f-8f67-4f9d-8da4-e4760740a606",
+      "name": "Edit Fields",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f97eeced-0356-40bc-bc7e-7fee17894db1",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "C:\\Users\\Admin\\.n8n-files\\lead-capture.csv",
+        "options": {
+          "append": true
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "edc2495c-515c-4abc-8c6f-4c02f17f40d9",
+      "name": "Read/Write Files from Disk"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "195be3b0-28e3-4bd5-912e-f21c474febcf",
+  "meta": {
+    "instanceId": "bcf8d1dcc39fc5bce3de09e5250cabb770e20ec1ff2db003ed6ca535ab9bdf73"
+  },
+  "nodeGroups": [],
+  "id": "IRK6mm9Y2v3U5cFI",
+  "tags": []
+}
