@@ -1,0 +1,6 @@
+lead_id,received_at,name,email,phone,project_type,budget_inr,area,assigned_designer,status
+KVI-2026-001,2026-12-28T09:15:00+05:30,Arun Kumar,arun.kumar@example.com,9876543210,Home,450000,Adyar,Home Design Team,Contact Pending
+KVI-2026-002,2026-12-28T10:30:00+05:30,Priya Sharma,priya.sharma@example.com,9876543211,Office,1200000,Guindy,Office Design Team,Assigned
+KVI-2026-003,2026-12-28T11:45:00+05:30,Karthik Raj,karthik.raj@example.com,9876543212,Home,2200000,Velachery,Home Design Team,New
+KVI-2026-004,2026-12-28T14:20:00+05:30,Meena Suresh,meena.suresh@example.com,9876543213,Office,4800000,OMR,Office Design Team,Contact Pending
+KVI-2026-005,2026-12-28T16:10:00+05:30,Vikram Anand,vikram.anand@example.com,9876543214,Home,850000,Anna Nagar,Home Design Team,Assigned
