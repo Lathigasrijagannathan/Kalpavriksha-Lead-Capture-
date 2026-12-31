@@ -64,7 +64,11 @@ flowchart TD
     W["Error Trigger - Workflow Error"] --> X["Google Sheets - Log Error"]
     X --> Y["Gmail - Notify Administrator"]
     Y --> Z["Manual Recovery Required"]
-    '''
+
+
+    ```
+
+    
 
 4. Workflow Steps and Planned n8n Node Types
 
