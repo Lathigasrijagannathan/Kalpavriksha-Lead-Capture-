@@ -25,7 +25,7 @@ The workflow is designed to reduce manual data entry, improve response time, and
 
 The following Mermaid flowchart describes the proposed lead capture workflow.
 
-'''mermaid
+```mermaid
 
 
 
