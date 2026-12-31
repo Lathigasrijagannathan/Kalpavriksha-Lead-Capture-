@@ -26,6 +26,9 @@ The workflow is designed to reduce manual data entry, improve response time, and
 The following Mermaid flowchart describes the proposed lead capture workflow.
 
 '''mermaid
+
+
+
 flowchart TD
     A["Website Enquiry Form"] --> B["Webhook - Receive Lead"]
     B --> C["Edit Fields - Map Lead Data"]
