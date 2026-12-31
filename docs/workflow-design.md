@@ -69,8 +69,7 @@ flowchart TD
     ```
 
     
-
-4. Workflow Steps and Planned n8n Node Types
+## 4. Workflow Steps and Planned n8n Node Types
 
 Step 1: Receive Customer Enquiry
 
