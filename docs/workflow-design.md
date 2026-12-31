@@ -64,8 +64,6 @@ flowchart TD
     W["Error Trigger - Workflow Error"] --> X["Google Sheets - Log Error"]
     X --> Y["Gmail - Notify Administrator"]
     Y --> Z["Manual Recovery Required"]
-
-
     ```
 
     
