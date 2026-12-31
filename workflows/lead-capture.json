@@ -98,6 +98,7 @@
     },
     {
       "parameters": {
+        "operations":"toCsv",
         "options": {}
       },
       "type": "n8n-nodes-base.convertToFile",
